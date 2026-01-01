@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"time"
 
- "github.com/joho/godotenv"
+	"github.com/joho/godotenv"
 )
 
 // Config holds all application configuration
@@ -65,25 +65,25 @@ type ChainsConfig struct {
 
 // EthereumConfig holds Ethereum configuration
 type EthereumConfig struct {
-	RPCURL       string
-	USDCAddress  string
-	USDTAddress  string
+	RPCURL      string
+	USDCAddress string
+	USDTAddress string
 	USDSAddress string
 }
 
 // PolygonConfig holds Polygon configuration
 type PolygonConfig struct {
-	RPCURL       string
-	USDCAddress  string
-	USDTAddress  string
+	RPCURL      string
+	USDCAddress string
+	USDTAddress string
 	USDSAddress string
 }
 
 // BaseConfig holds Base configuration
 type BaseConfig struct {
-	RPCURL       string
-	USDCAddress  string
-	USDTAddress  string
+	RPCURL      string
+	USDCAddress string
+	USDTAddress string
 	USDSAddress string
 }
 
@@ -132,21 +132,21 @@ func Load() (*Config, error) {
 		},
 		Chains: ChainsConfig{
 			Ethereum: EthereumConfig{
-				RPCURL:       getEnv("ETHEREUM_RPC_URL", ""),
-				USDCAddress:  getEnv("ETH_USDC_ADDRESS", "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"),
-				USDTAddress:  getEnv("ETH_USDT_ADDRESS", "0xdAC17F958D2ee523a2206206994597C13D831ec7"),
+				RPCURL:      getEnv("ETHEREUM_RPC_URL", ""),
+				USDCAddress: getEnv("ETH_USDC_ADDRESS", "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"),
+				USDTAddress: getEnv("ETH_USDT_ADDRESS", "0xdAC17F958D2ee523a2206206994597C13D831ec7"),
 				USDSAddress: getEnv("ETH_USDS_ADDRESS", "0xBcca60bB61934080951369a648Fb03DF4F96263C"),
 			},
 			Polygon: PolygonConfig{
-				RPCURL:       getEnv("POLYGON_RPC_URL", ""),
-				USDCAddress:  getEnv("POLYGON_USDC_ADDRESS", "0x2791Bca1f2de4661ED88A30C99A7a9449Aa84174"),
-				USDTAddress:  getEnv("POLYGON_USDT_ADDRESS", "0xc2132D05D31c914a87C6611C10748AEb04B58e8F"),
+				RPCURL:      getEnv("POLYGON_RPC_URL", ""),
+				USDCAddress: getEnv("POLYGON_USDC_ADDRESS", "0x2791Bca1f2de4661ED88A30C99A7a9449Aa84174"),
+				USDTAddress: getEnv("POLYGON_USDT_ADDRESS", "0xc2132D05D31c914a87C6611C10748AEb04B58e8F"),
 				USDSAddress: getEnv("POLYGON_USDS_ADDRESS", "0x625E7708f30cA75bfd92586e17077590C60eb4cD"),
 			},
 			Base: BaseConfig{
-				RPCURL:       getEnv("BASE_RPC_URL", ""),
-				USDCAddress:  getEnv("BASE_USDC_ADDRESS", "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"),
-				USDTAddress:  getEnv("BASE_USDT_ADDRESS", "0xfde4C96c8593536E31F229EA8f37b2ADa2699bb2"),
+				RPCURL:      getEnv("BASE_RPC_URL", ""),
+				USDCAddress: getEnv("BASE_USDC_ADDRESS", "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"),
+				USDTAddress: getEnv("BASE_USDT_ADDRESS", "0xfde4C96c8593536E31F229EA8f37b2ADa2699bb2"),
 				USDSAddress: getEnv("BASE_USDS_ADDRESS", "0x0000000000000000000000000000000000000000"),
 			},
 			Aptos: AptosConfig{
@@ -181,8 +181,6 @@ func (c *Config) Validate() error {
 
 	return nil
 }
-
-// Helper functions to read environment variables
 
 func getEnv(key, defaultValue string) string {
 	if value := os.Getenv(key); value != "" {

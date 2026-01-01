@@ -17,16 +17,6 @@ help:
 	@echo "  fmt           - Format code"
 	@echo "  deps          - Install dependencies"
 
-# Build the application
-build:
-	@echo "Building..."
-	@go build -o bin/api cmd/api/main.go
-
-# Run the application
-run:
-	@echo "Running application..."
-	@go run cmd/api/main.go
-
 # Run all tests
 test:
 	@echo "Running tests..."
@@ -91,6 +81,7 @@ deps:
 install-tools:
 	@echo "Installing development tools..."
 	@go install github.com/golangci/golangci-lint/cmd/golangci-lint@latest
+
 start: 
 	@echo "cleaning go cache"
 	go clean
@@ -98,3 +89,7 @@ start:
 	go build -o api cmd/api/main.go
 	@echo "starting server"
 	./api
+
+tree: 
+	@echo "Getting project directory tree"
+	tree -L 6

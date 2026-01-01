@@ -8,8 +8,8 @@ type BatchBalanceRequest struct {
 
 // RequestOptions allows filtering chains and tokens
 type RequestOptions struct {
-	Chains []string `json:"chains,omitempty"` // Filter specific chains
-	Tokens []string `json:"tokens,omitempty"` // Filter specific tokens
+	Chains []string `json:"chains,omitempty"`
+	Tokens []string `json:"tokens,omitempty"`
 }
 
 // Validate validates the batch request

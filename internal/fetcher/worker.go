@@ -49,10 +49,8 @@ func (wp *WorkerPool) worker(fetcher func(context.Context, FetchJob) FetchResult
 				return
 			}
 
-			// Execute the job
 			result := fetcher(wp.ctx, job)
 
-			// Send result
 			select {
 			case wp.results <- result:
 			case <-wp.ctx.Done():

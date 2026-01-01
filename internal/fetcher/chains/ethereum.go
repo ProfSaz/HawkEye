@@ -9,7 +9,6 @@ import (
 	"github.com/profsaz/hawk-eye-aggregator/internal/models"
 	"github.com/profsaz/hawk-eye-aggregator/internal/rpc"
 	tokenDecimal "github.com/profsaz/hawk-eye-aggregator/pkg/tokens"
-
 )
 
 // EthereumFetcher fetches balances from Ethereum
@@ -56,7 +55,6 @@ func (e *EthereumFetcher) FetchBalances(ctx context.Context, address string) ([]
 
 			// Determine decimals based on token
 			decimals := tokenDecimal.GetDecimals(tokenName)
-
 
 			balance, err := e.client.GetERC20BalanceFormatted(ctx, tokenAddr, address, decimals)
 			if err != nil {

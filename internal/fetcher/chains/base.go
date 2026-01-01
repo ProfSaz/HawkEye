@@ -9,9 +9,6 @@ import (
 	"github.com/profsaz/hawk-eye-aggregator/internal/models"
 	"github.com/profsaz/hawk-eye-aggregator/internal/rpc"
 	tokenDecimal "github.com/profsaz/hawk-eye-aggregator/pkg/tokens"
-	
-	
-
 )
 
 // BaseFetcher fetches balances from Base

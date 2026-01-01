@@ -33,8 +33,6 @@ func (h *BalanceHandler) Handle(w http.ResponseWriter, r *http.Request) {
 		h.sendError(w, "Method not allowed", http.StatusMethodNotAllowed)
 		return
 	}
-
-	// Extract address from URL path
 	// Expected format: /api/v1/balance/{address}
 	path := strings.TrimPrefix(r.URL.Path, "/api/v1/balance/")
 	address := strings.TrimSpace(path)
@@ -44,17 +42,64 @@ func (h *BalanceHandler) Handle(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Validate address format (basic validation)
+	// Parse query parameters for chain filtering
+	chainFilter := r.URL.Query().Get("chain")
+	chains := []string{}
+	if chainFilter != "" {
+		chains = strings.Split(chainFilter, ",")
+		for i, chain := range chains {
+			chains[i] = strings.ToLower(strings.TrimSpace(chain))
+		}
+	}
+
+	tokenFilter := r.URL.Query().Get("token")
+	tokens := []string{}
+	if tokenFilter != "" {
+		tokens = strings.Split(tokenFilter, ",")
+		for i, token := range tokens {
+			tokens[i] = strings.ToLower(strings.TrimSpace(token))
+		}
+		if err := h.validateTokens(tokens); err != nil {
+			h.sendError(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+	}
+
+	// Validate address format
 	if !h.isValidAddress(address) {
 		h.sendError(w, "Invalid address format", http.StatusBadRequest)
 		return
 	}
 
-	// Fetch balances
+	// Detect address type
+	addressType := utils.DetectAddressType(address)
+	if addressType == utils.AddressTypeUnknown {
+		h.sendError(w, "Invalid or unsupported address format", http.StatusBadRequest)
+		return
+	}
+
+	// Validate that requested chains are compatible with address type
+	if len(chains) > 0 {
+		if err := h.validateChainCompatibility(chains, addressType); err != nil {
+			h.sendError(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+	}
+
+	// Fetch balances with optional chain filtering
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 
-	balance, metadata, err := h.fetcher.FetchSingleAddress(ctx, address)
+	var balance *models.Balance
+	var metadata *models.ResponseMetadata
+	var err error
+
+	if len(chains) > 0 || len(tokens) > 0 {
+		balance, metadata, err = h.fetcher.FetchSingleAddressFiltered(ctx, address, chains, tokens)
+	} else {
+		balance, metadata, err = h.fetcher.FetchSingleAddress(ctx, address)
+	}
+
 	if err != nil {
 		h.sendError(w, "Failed to fetch balance: "+err.Error(), http.StatusInternalServerError)
 		return
@@ -90,6 +135,57 @@ func (h *BalanceHandler) isValidAddress(address string) bool {
 	}
 
 	return false
+}
+
+// validateChainCompatibility checks if requested chains are compatible with address type
+func (h *BalanceHandler) validateChainCompatibility(chains []string, addressType utils.AddressType) error {
+	validChains := []string{"ethereum", "polygon", "base", "aptos", "solana"}
+
+	for _, chain := range chains {
+		isValid := false
+		for _, valid := range validChains {
+			if chain == valid {
+				isValid = true
+				break
+			}
+		}
+
+		if !isValid {
+			return &models.InvalidChainError{Chain: chain}
+		}
+
+		if !utils.IsChainCompatible(addressType, chain) {
+			compatibleChains := utils.GetCompatibleChains(addressType)
+			return &models.IncompatibleChainError{
+				Chain:            chain,
+				AddressType:      string(addressType),
+				CompatibleChains: compatibleChains,
+			}
+		}
+	}
+
+	return nil
+}
+
+// validateTokens checks if requested tokens are valid
+func (h *BalanceHandler) validateTokens(tokens []string) error {
+	validTokens := []string{"usdc", "usdt", "usds"}
+
+	for _, token := range tokens {
+		isValid := false
+		for _, valid := range validTokens {
+			if token == valid {
+				isValid = true
+				break
+			}
+		}
+
+		if !isValid {
+			return &models.InvalidTokenError{Token: token}
+		}
+	}
+
+	return nil
 }
 
 // sendJSON sends a JSON response

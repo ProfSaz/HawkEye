@@ -39,7 +39,6 @@ func (a *AptosFetcher) FetchBalances(ctx context.Context, address string) ([]*mo
 	}
 
 	for _, token := range tokens {
-		// Skip if token type is not configured
 		if token.coinType == "" {
 			result := &models.BalanceResult{
 				Chain:   "aptos",
@@ -67,7 +66,7 @@ func (a *AptosFetcher) FetchBalances(ctx context.Context, address string) ([]*mo
 
 			decimals := 6
 
-			balance, err := a.client.GetCoinBalanceFormatted(ctx, address, coinType, decimals)
+			balance, err := a.client.GetFungibleAssetBalanceFormatted(ctx, address, coinType, decimals)
 			if err != nil {
 				result.Error = fmt.Errorf("failed to fetch %s: %w", tokenName, err)
 			} else {

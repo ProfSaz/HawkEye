@@ -41,7 +41,6 @@ type SolanaTokenAccount struct {
 
 // GetTokenBalance fetches SPL token balance for a Solana address
 func (s *SolanaClient) GetTokenBalance(ctx context.Context, ownerAddress, mintAddress string) (string, error) {
-	// Get token accounts by owner
 	params := []interface{}{
 		ownerAddress,
 		map[string]interface{}{
@@ -57,7 +56,6 @@ func (s *SolanaClient) GetTokenBalance(ctx context.Context, ownerAddress, mintAd
 		return "0", fmt.Errorf("failed to get Solana token accounts: %w", err)
 	}
 
-	// Parse response
 	var response struct {
 		Value []SolanaTokenAccount `json:"value"`
 	}
@@ -65,12 +63,10 @@ func (s *SolanaClient) GetTokenBalance(ctx context.Context, ownerAddress, mintAd
 		return "0", fmt.Errorf("failed to parse Solana response: %w", err)
 	}
 
-	// If no token accounts found, balance is 0
 	if len(response.Value) == 0 {
 		return "0", nil
 	}
 
-	// Sum up balances from all token accounts (user might have multiple)
 	totalBalance := big.NewInt(0)
 	for _, account := range response.Value {
 		amount := account.Account.Data.Parsed.Info.TokenAmount.Amount
@@ -93,7 +89,6 @@ func (s *SolanaClient) GetTokenBalanceFormatted(ctx context.Context, ownerAddres
 		return "0.00", err
 	}
 
-	// Convert balance to big.Float and divide by 10^decimals
 	balanceBig := new(big.Int)
 	balanceBig.SetString(balance, 10)
 
@@ -104,7 +99,6 @@ func (s *SolanaClient) GetTokenBalanceFormatted(ctx context.Context, ownerAddres
 
 	result := new(big.Float).Quo(balanceFloat, divisorFloat)
 
-	// Format to 2 decimal places
 	return result.Text('f', 2), nil
 }
 

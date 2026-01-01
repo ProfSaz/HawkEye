@@ -8,11 +8,11 @@ import (
 	"time"
 
 	"github.com/profsaz/hawk-eye-aggregator/internal/cache"
-	"github.com/profsaz/hawk-eye-aggregator/pkg/utils"
 	"github.com/profsaz/hawk-eye-aggregator/internal/config"
 	"github.com/profsaz/hawk-eye-aggregator/internal/fetcher/chains"
 	"github.com/profsaz/hawk-eye-aggregator/internal/models"
 	"github.com/profsaz/hawk-eye-aggregator/internal/rpc"
+	"github.com/profsaz/hawk-eye-aggregator/pkg/utils"
 )
 
 // Service handles balance fetching operations
@@ -77,7 +77,6 @@ func NewService(
 	return service
 }
 
-// FetchSingleAddress fetches balances for a single address across all chains
 // FetchSingleAddress fetches balances for a single address across compatible chains
 func (s *Service) FetchSingleAddress(ctx context.Context, address string) (*models.Balance, *models.ResponseMetadata, error) {
 	startTime := time.Now()
@@ -100,13 +99,11 @@ func (s *Service) FetchSingleAddress(ctx context.Context, address string) (*mode
 		return cachedBalance, metadata, nil
 	}
 
-	// Fetch from compatible chains only
 	balances := &models.ChainBalances{}
 	var mu sync.Mutex
 	var wg sync.WaitGroup
 
 	for chainName, fetcher := range s.chainFetchers {
-		// CRITICAL FIX: Only query compatible chains
 		if !utils.IsChainCompatible(addressType, chainName) {
 			continue
 		}
@@ -117,21 +114,21 @@ func (s *Service) FetchSingleAddress(ctx context.Context, address string) (*mode
 
 			results, err := f.FetchBalances(ctx, address)
 			if err != nil {
-				// Log error but continue
 				return
 			}
 
-			// Store in cache and aggregate results
 			tokenBalances := &models.TokenBalance{
-				USDC:  "0.00",
-				USDT:  "0.00",
+				USDC: "0.00",
+				USDT: "0.00",
 				USDS: "0.00",
 			}
 
 			for _, result := range results {
 				// Cache individual token balance
 				cacheKey := cache.GenerateBalanceKey(result.Chain, result.Address, result.Token)
-				s.cache.Set(ctx, cacheKey, result.Balance)
+				if err := s.cache.Set(ctx, cacheKey, result.Balance); err != nil {
+					fmt.Println("cache set failed:", err)
+				}
 
 				// Aggregate
 				switch result.Token {
@@ -174,15 +171,14 @@ func (s *Service) FetchSingleAddress(ctx context.Context, address string) (*mode
 	}
 
 	metadata := &models.ResponseMetadata{
-		CacheHit:       false,
-		ResponseTimeMs: time.Since(startTime).Milliseconds(),
-		CompatibleChains: compatibleChains, // Add this to metadata for debugging
+		CacheHit:         false,
+		ResponseTimeMs:   time.Since(startTime).Milliseconds(),
+		CompatibleChains: compatibleChains,
 	}
 
 	return balance, metadata, nil
 }
 
-// FetchBatchAddresses fetches balances for multiple addresses
 // FetchBatchAddresses fetches balances for multiple addresses
 func (s *Service) FetchBatchAddresses(ctx context.Context, addresses []string, options *models.RequestOptions) (*models.BatchBalanceResponse, error) {
 	startTime := time.Now()
@@ -212,11 +208,10 @@ func (s *Service) FetchBatchAddresses(ctx context.Context, addresses []string, o
 	for _, addr := range addresses {
 		addressType := addressTypes[addr]
 		if addressType == utils.AddressTypeUnknown {
-			continue // Skip invalid addresses
+			continue
 		}
 
 		for chainName := range s.chainFetchers {
-			// CRITICAL FIX: Only process compatible chains
 			if !utils.IsChainCompatible(addressType, chainName) {
 				continue
 			}
@@ -244,9 +239,7 @@ func (s *Service) FetchBatchAddresses(ctx context.Context, addresses []string, o
 		}
 	}
 
-
-	// Collect results
-	results := make(map[string]map[string]map[string]string) // address -> chain -> token -> balance
+	results := make(map[string]map[string]map[string]string)
 	resultsMu := sync.Mutex{}
 
 	go func() {
@@ -264,9 +257,11 @@ func (s *Service) FetchBatchAddresses(ctx context.Context, addresses []string, o
 			if result.Error == nil {
 				results[result.Job.Address][result.Job.Chain][result.Job.Token] = result.Balance
 
-				// Cache the result
 				cacheKey := cache.GenerateBalanceKey(result.Job.Chain, result.Job.Address, result.Job.Token)
-				s.cache.Set(ctx, cacheKey, result.Balance)
+				if err := s.cache.Set(ctx, cacheKey, result.Balance); err != nil {
+
+					fmt.Println("cache set failed:", err)
+				}
 			}
 			resultsMu.Unlock()
 		}
@@ -274,10 +269,8 @@ func (s *Service) FetchBatchAddresses(ctx context.Context, addresses []string, o
 
 	pool.Close()
 
-	// Merge cached and fetched data
 	batchResults := s.aggregateBatchResults(addresses, cachedData, results, options)
 
-	// Calculate metrics
 	totalUSD := 0.0
 	successful := 0
 	failed := 0
@@ -309,8 +302,6 @@ func (s *Service) FetchBatchAddresses(ctx context.Context, addresses []string, o
 	return response, nil
 }
 
-// Helper methods
-
 func (s *Service) fetchJobHandler(ctx context.Context, job FetchJob) FetchResult {
 	fetcher, ok := s.chainFetchers[job.Chain]
 	if !ok {
@@ -328,7 +319,6 @@ func (s *Service) fetchJobHandler(ctx context.Context, job FetchJob) FetchResult
 		}
 	}
 
-	// Find the specific token balance
 	for _, result := range results {
 		if result.Token == job.Token {
 			return FetchResult{
@@ -346,14 +336,13 @@ func (s *Service) fetchJobHandler(ctx context.Context, job FetchJob) FetchResult
 }
 
 func (s *Service) getFromCache(ctx context.Context, address string) (*models.Balance, bool) {
-	// Detect address type
 	addressType := utils.DetectAddressType(address)
 	if addressType == utils.AddressTypeUnknown {
 		return nil, false
 	}
 
 	compatibleChains := utils.GetCompatibleChains(addressType)
-	
+
 	// Generate cache keys
 	cacheKeys := []string{}
 	for _, chain := range compatibleChains {
@@ -370,28 +359,24 @@ func (s *Service) getFromCache(ctx context.Context, address string) (*models.Bal
 		return nil, false
 	}
 
-	// Get from cache
 	cachedData, err := s.cache.MGet(ctx, cacheKeys)
 	if err != nil || len(cachedData) == 0 {
 		return nil, false
 	}
 
-	// Need at least 80% of keys cached
 	if len(cachedData) < int(float64(len(cacheKeys))*0.8) {
 		return nil, false
 	}
 
-	// Rebuild balance from cache
 	chainBalances := &models.ChainBalances{}
 
 	for _, chain := range compatibleChains {
 		tokenBalances := &models.TokenBalance{
-			USDC:  "0.00",
-			USDT:  "0.00",
+			USDC: "0.00",
+			USDT: "0.00",
 			USDS: "0.00",
 		}
 
-		// Get each token from cache
 		usdcKey := cache.GenerateBalanceKey(chain, address, TokenUSDC)
 		usdtKey := cache.GenerateBalanceKey(chain, address, TokenUSDT)
 		USDSKey := cache.GenerateBalanceKey(chain, address, TokenUSDS)
@@ -441,7 +426,6 @@ func (s *Service) generateCacheKeysForBatch(addresses []string, options *models.
 		}
 
 		for chainName := range s.chainFetchers {
-			// Only generate cache keys for compatible chains
 			if !utils.IsChainCompatible(addressType, chainName) {
 				continue
 			}
@@ -492,6 +476,7 @@ func (s *Service) shouldIncludeToken(token string, options *models.RequestOption
 	return false
 }
 
+//nolint:gocyclo
 func (s *Service) aggregateBatchResults(
 	addresses []string,
 	cachedData map[string]string,
@@ -503,20 +488,39 @@ func (s *Service) aggregateBatchResults(
 	for _, addr := range addresses {
 		chainBalances := &models.ChainBalances{}
 
-		// Aggregate data for each chain
+		addressType := utils.DetectAddressType(addr)
+		if addressType == utils.AddressTypeUnknown {
+			continue
+		}
+
 		for chainName := range s.chainFetchers {
+			if !utils.IsChainCompatible(addressType, chainName) {
+				continue
+			}
+
 			if options != nil && !s.shouldIncludeChain(chainName, options) {
 				continue
 			}
 
-			tokenBalances := &models.TokenBalance{
-				USDC:  "0.00",
-				USDT:  "0.00",
-				USDS: "0.00",
+			tokenBalances := &models.TokenBalance{}
+
+			tokensToProcess := []string{TokenUSDC, TokenUSDT, TokenUSDS}
+			if options != nil && len(options.Tokens) > 0 {
+				tokensToProcess = options.Tokens
 			}
 
-			// Get from cache or fetched data
-			for _, token := range []string{TokenUSDC, TokenUSDT, TokenUSDS} {
+			for _, token := range tokensToProcess {
+				switch token {
+				case TokenUSDC:
+					tokenBalances.USDC = "0.00"
+				case TokenUSDT:
+					tokenBalances.USDT = "0.00"
+				case TokenUSDS:
+					tokenBalances.USDS = "0.00"
+				}
+			}
+
+			for _, token := range tokensToProcess {
 				cacheKey := cache.GenerateBalanceKey(chainName, addr, token)
 
 				var balance string
@@ -540,7 +544,6 @@ func (s *Service) aggregateBatchResults(
 				}
 			}
 
-			// Assign to chain
 			switch chainName {
 			case "ethereum":
 				chainBalances.Ethereum = tokenBalances
@@ -606,4 +609,218 @@ func (s *Service) calculateTotalUSD(balances *models.ChainBalances) float64 {
 	}
 
 	return total
+}
+
+func (s *Service) FetchSingleAddressFiltered(ctx context.Context, address string, chains []string, tokens []string) (*models.Balance, *models.ResponseMetadata, error) {
+	startTime := time.Now()
+
+	// Detect address type to validate compatibility
+	addressType := utils.DetectAddressType(address)
+	if addressType == utils.AddressTypeUnknown {
+		return nil, nil, fmt.Errorf("invalid or unsupported address format")
+	}
+
+	if len(chains) == 0 {
+		chains = utils.GetCompatibleChains(addressType)
+	} else {
+		for _, chain := range chains {
+			if !utils.IsChainCompatible(addressType, chain) {
+				return nil, nil, fmt.Errorf("chain '%s' is not compatible with address type", chain)
+			}
+		}
+	}
+
+	if len(tokens) == 0 {
+		tokens = []string{TokenUSDC, TokenUSDT, TokenUSDS}
+	}
+
+	cachedBalance, cacheHit := s.getFromCacheFiltered(ctx, address, chains, tokens)
+	if cacheHit {
+		metadata := &models.ResponseMetadata{
+			CacheHit:         true,
+			ResponseTimeMs:   time.Since(startTime).Milliseconds(),
+			CompatibleChains: chains,
+		}
+		return cachedBalance, metadata, nil
+	}
+
+	balances := &models.ChainBalances{}
+	var mu sync.Mutex
+	var wg sync.WaitGroup
+
+	for _, chainName := range chains {
+		fetcher, exists := s.chainFetchers[chainName]
+		if !exists {
+			continue
+		}
+
+		wg.Add(1)
+		go func(chain string, f ChainFetcher) {
+			defer wg.Done()
+
+			results, err := f.FetchBalances(ctx, address)
+			if err != nil {
+				return
+			}
+
+			tokenBalances := &models.TokenBalance{}
+
+			for _, token := range tokens {
+				switch token {
+				case TokenUSDC:
+					tokenBalances.USDC = "0.00"
+				case TokenUSDT:
+					tokenBalances.USDT = "0.00"
+				case TokenUSDS:
+					tokenBalances.USDS = "0.00"
+				}
+			}
+
+			for _, result := range results {
+				cacheKey := cache.GenerateBalanceKey(result.Chain, result.Address, result.Token)
+				if err := s.cache.Set(ctx, cacheKey, result.Balance); err != nil {
+					fmt.Println("cache set failed:", err)
+				}
+
+				if s.shouldIncludeTokenInResult(result.Token, tokens) {
+					switch result.Token {
+					case TokenUSDC:
+						tokenBalances.USDC = result.Balance
+					case TokenUSDT:
+						tokenBalances.USDT = result.Balance
+					case TokenUSDS:
+						tokenBalances.USDS = result.Balance
+					}
+				}
+			}
+
+			mu.Lock()
+			switch chain {
+			case "ethereum":
+				balances.Ethereum = tokenBalances
+			case "polygon":
+				balances.Polygon = tokenBalances
+			case "base":
+				balances.Base = tokenBalances
+			case "aptos":
+				balances.Aptos = tokenBalances
+			case "solana":
+				balances.Solana = tokenBalances
+			}
+			mu.Unlock()
+		}(chainName, fetcher)
+	}
+
+	wg.Wait()
+
+	totalUSD := s.calculateTotalUSD(balances)
+
+	balance := &models.Balance{
+		Address:   address,
+		Timestamp: time.Now(),
+		TotalUSD:  totalUSD,
+		Chains:    balances,
+	}
+
+	metadata := &models.ResponseMetadata{
+		CacheHit:         false,
+		ResponseTimeMs:   time.Since(startTime).Milliseconds(),
+		CompatibleChains: chains,
+	}
+
+	return balance, metadata, nil
+}
+
+// shouldIncludeTokenInResult checks if a token should be included in results
+func (s *Service) shouldIncludeTokenInResult(token string, tokens []string) bool {
+	if len(tokens) == 0 {
+		return true
+	}
+
+	for _, t := range tokens {
+		if t == token {
+			return true
+		}
+	}
+	return false
+}
+
+// getFromCacheFiltered retrieves cached data for specified chains and tokens only
+func (s *Service) getFromCacheFiltered(ctx context.Context, address string, chains []string, tokens []string) (*models.Balance, bool) {
+	cacheKeys := []string{}
+	for _, chain := range chains {
+		if _, exists := s.chainFetchers[chain]; !exists {
+			continue
+		}
+
+		for _, token := range tokens {
+			cacheKeys = append(cacheKeys, cache.GenerateBalanceKey(chain, address, token))
+		}
+	}
+
+	if len(cacheKeys) == 0 {
+		return nil, false
+	}
+
+	cachedData, err := s.cache.MGet(ctx, cacheKeys)
+	if err != nil || len(cachedData) == 0 {
+		return nil, false
+	}
+
+	if len(cachedData) < int(float64(len(cacheKeys))*0.8) {
+		return nil, false
+	}
+
+	chainBalances := &models.ChainBalances{}
+
+	for _, chain := range chains {
+		tokenBalances := &models.TokenBalance{}
+
+		for _, token := range tokens {
+			switch token {
+			case TokenUSDC:
+				tokenBalances.USDC = "0.00"
+			case TokenUSDT:
+				tokenBalances.USDT = "0.00"
+			case TokenUSDS:
+				tokenBalances.USDS = "0.00"
+			}
+		}
+
+		for _, token := range tokens {
+			cacheKey := cache.GenerateBalanceKey(chain, address, token)
+			if val, ok := cachedData[cacheKey]; ok {
+				switch token {
+				case TokenUSDC:
+					tokenBalances.USDC = val
+				case TokenUSDT:
+					tokenBalances.USDT = val
+				case TokenUSDS:
+					tokenBalances.USDS = val
+				}
+			}
+		}
+
+		switch chain {
+		case "ethereum":
+			chainBalances.Ethereum = tokenBalances
+		case "polygon":
+			chainBalances.Polygon = tokenBalances
+		case "base":
+			chainBalances.Base = tokenBalances
+		case "aptos":
+			chainBalances.Aptos = tokenBalances
+		case "solana":
+			chainBalances.Solana = tokenBalances
+		}
+	}
+
+	totalUSD := s.calculateTotalUSD(chainBalances)
+
+	return &models.Balance{
+		Address:   address,
+		Timestamp: time.Now(),
+		TotalUSD:  totalUSD,
+		Chains:    chainBalances,
+	}, true
 }

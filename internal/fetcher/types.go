@@ -28,15 +28,15 @@ type FetchResult struct {
 
 // Token decimals for formatting
 const (
-	USDCDecimals  = 6
-	USDTDecimals  = 6
+	USDCDecimals = 6
+	USDTDecimals = 6
 	USDSDecimals = 18
 )
 
 // Common token names
 const (
-	TokenUSDC  = "usdc"
-	TokenUSDT  = "usdt"
+	TokenUSDC = "usdc"
+	TokenUSDT = "usdt"
 	TokenUSDS = "usds"
 )
 

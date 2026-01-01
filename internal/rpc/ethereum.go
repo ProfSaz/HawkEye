@@ -27,20 +27,14 @@ func NewEVMClient(chainName, rpcURL string, timeout time.Duration, maxRetries in
 
 // GetERC20Balance fetches ERC-20 token balance for an address
 func (e *EVMClient) GetERC20Balance(ctx context.Context, tokenAddress, walletAddress string) (string, error) {
-	// ERC-20 balanceOf function signature: balanceOf(address)
-	// Function selector: 0x70a08231
-	// Parameter: address (32 bytes, left-padded)
 
-	// Remove 0x prefix from wallet address and pad to 32 bytes
 	walletAddr := strings.TrimPrefix(strings.ToLower(walletAddress), "0x")
 	if len(walletAddr) != 40 {
 		return "0", fmt.Errorf("invalid wallet address length: %s", walletAddress)
 	}
 
-	// Construct the data parameter
 	data := "0x70a08231" + strings.Repeat("0", 24) + walletAddr
 
-	// Make eth_call
 	params := []interface{}{
 		map[string]string{
 			"to":   tokenAddress,
@@ -60,13 +54,11 @@ func (e *EVMClient) GetERC20Balance(ctx context.Context, tokenAddress, walletAdd
 		return "0", fmt.Errorf("failed to parse result: %w", err)
 	}
 
-	// Remove 0x prefix and convert to decimal
 	hexResult = strings.TrimPrefix(hexResult, "0x")
 	if hexResult == "" || hexResult == "0" {
 		return "0", nil
 	}
 
-	// Convert hex to big.Int
 	balance := new(big.Int)
 	balance, ok := balance.SetString(hexResult, 16)
 	if !ok {
@@ -83,7 +75,6 @@ func (e *EVMClient) GetERC20BalanceFormatted(ctx context.Context, tokenAddress, 
 		return "0.00", err
 	}
 
-	// Convert balance to big.Float and divide by 10^decimals
 	balanceBig := new(big.Int)
 	balanceBig.SetString(balance, 10)
 
@@ -94,7 +85,6 @@ func (e *EVMClient) GetERC20BalanceFormatted(ctx context.Context, tokenAddress, 
 
 	result := new(big.Float).Quo(balanceFloat, divisorFloat)
 
-	// Format to 2 decimal places
 	return result.Text('f', 2), nil
 }
 
@@ -110,7 +100,6 @@ func (e *EVMClient) GetBlockNumber(ctx context.Context) (uint64, error) {
 		return 0, fmt.Errorf("failed to parse block number: %w", err)
 	}
 
-	// Convert hex to uint64
 	hexNumber = strings.TrimPrefix(hexNumber, "0x")
 	blockNum, err := hex.DecodeString(hexNumber)
 	if err != nil {

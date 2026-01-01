@@ -3,7 +3,7 @@ version: '3.8'
 services:
   redis:
     image: redis:7-alpine
-    container_name: stablecoin-redis
+    container_name: hawkeye-redis
     ports:
       - "6379:6379"
     volumes:
@@ -16,13 +16,13 @@ services:
       retries: 3
     restart: unless-stopped
     networks:
-      - stablecoin-network
+      - hawkeye-network
 
   api:
     build:
       context: .
       dockerfile: deployments/docker/Dockerfile
-    container_name: stablecoin-api
+    container_name: hawkeye-api
     ports:
       - "8080:8080"
     env_file:
@@ -41,12 +41,12 @@ services:
       start_period: 40s
     restart: unless-stopped
     networks:
-      - stablecoin-network
+      - hawkeye-network
 
 volumes:
   redis-data:
     driver: local
 
 networks:
-  stablecoin-network:
+  hawkeye-network:
     driver: bridge

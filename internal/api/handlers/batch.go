@@ -33,7 +33,6 @@ func (h *BatchHandler) Handle(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Parse request body
 	body, err := io.ReadAll(r.Body)
 	if err != nil {
 		h.sendError(w, "Failed to read request body", http.StatusBadRequest)
@@ -47,13 +46,11 @@ func (h *BatchHandler) Handle(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Validate request
 	if err := request.Validate(h.config.RateLimit.BatchMaxAddresses); err != nil {
 		h.sendError(w, err.Error(), http.StatusBadRequest)
 		return
 	}
 
-	// Fetch balances
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 	defer cancel()
 

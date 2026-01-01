@@ -3,10 +3,11 @@ package models
 import "time"
 
 // TokenBalance represents balance for a single token
+// TokenBalance represents token balances for a chain
 type TokenBalance struct {
-	USDC  string `json:"usdc"`
-	USDT  string `json:"usdt"`
-	USDS string `json:"usds"`
+	USDC string `json:"usdc,omitempty"`
+	USDT string `json:"usdt,omitempty"`
+	USDS string `json:"usds,omitempty"`
 }
 
 // ChainBalances represents balances across all chains

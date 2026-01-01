@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	// "fmt"
 	"log"
 	"net/http"
 	"os"
@@ -42,22 +41,22 @@ func main() {
 		log.Fatalf("Failed to connect to Redis: %v", err)
 	}
 	defer redisClient.Close()
-	log.Printf("✓ Redis connected successfully")
+	log.Printf("Redis connected successfully")
 
 	// Initialize RPC clients
-	log.Printf("Initializing RPC clients...")
+	log.Printf("Initializing RPC clients")
 	rpcManager, err := rpc.NewManager(cfg)
 	if err != nil {
 		log.Fatalf("Failed to initialize RPC manager: %v", err)
 	}
 
 	enabledChains := rpcManager.GetEnabledChains()
-	log.Printf("✓ Enabled chains: %v", enabledChains)
+	log.Printf("Enabled chains: %v", enabledChains)
 
 	// Initialize fetcher service
 	log.Printf("Initializing balance fetcher service...")
 	fetcherService := fetcher.NewService(redisClient, rpcManager, cfg)
-	log.Printf("✓ Fetcher service initialized")
+	log.Printf("Fetcher service initialized")
 
 	// Setup HTTP router
 	log.Printf("Setting up HTTP router...")
@@ -74,7 +73,7 @@ func main() {
 
 	// Start server in a goroutine
 	go func() {
-		log.Printf("🚀 Server starting on http://localhost:%s", cfg.Server.Port)
+		log.Printf("   Server starting on http://localhost:%s", cfg.Server.Port)
 		log.Printf("   Health check: http://localhost:%s/health", cfg.Server.Port)
 		log.Printf("   Metrics: http://localhost:%s/metrics", cfg.Server.Port)
 		log.Printf("   API: http://localhost:%s/api/v1/balance/{address}", cfg.Server.Port)

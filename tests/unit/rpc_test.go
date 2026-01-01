@@ -57,6 +57,3 @@ func TestSolanaClientCreation(t *testing.T) {
 		t.Fatal("Expected Solana client to be created")
 	}
 }
-
-// Note: Integration tests with real RPC endpoints should be in tests/integration/
-// These are just unit tests for client creation and structure

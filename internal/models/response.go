@@ -23,8 +23,8 @@ type BatchBalanceResponse struct {
 
 // ResponseMetadata contains metadata about the response
 type ResponseMetadata struct {
-	CacheHit       bool  `json:"cache_hit"`
-	ResponseTimeMs int64 `json:"response_time_ms"`
+	CacheHit         bool     `json:"cache_hit"`
+	ResponseTimeMs   int64    `json:"response_time_ms"`
 	CompatibleChains []string `json:"compatible_chain"`
 }
 
