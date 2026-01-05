@@ -258,7 +258,7 @@ func (s *Service) FetchBatchAddresses(ctx context.Context, addresses []string, o
 				results[result.Job.Address][result.Job.Chain][result.Job.Token] = result.Balance
 
 				cacheKey := cache.GenerateBalanceKey(result.Job.Chain, result.Job.Address, result.Job.Token)
-				if err := s.cache.Set(ctx, cacheKey, result.Balance); err != nil {
+				if err := s.cache.Set(context.Background(), cacheKey, result.Balance); err != nil {
 
 					fmt.Println("cache set failed:", err)
 				}
