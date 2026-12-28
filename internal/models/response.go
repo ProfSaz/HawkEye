@@ -8,6 +8,7 @@ type SingleBalanceResponse struct {
 	Timestamp time.Time         `json:"timestamp"`
 	TotalUSD  float64           `json:"total_usd"`
 	Chains    *ChainBalances    `json:"chains"`
+	Errors    []BalanceError    `json:"errors,omitempty"`
 	Metadata  *ResponseMetadata `json:"metadata"`
 }
 

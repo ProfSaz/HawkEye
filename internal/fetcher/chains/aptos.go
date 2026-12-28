@@ -39,17 +39,8 @@ func (a *AptosFetcher) FetchBalances(ctx context.Context, address string) ([]*mo
 	}
 
 	for _, token := range tokens {
+		// Skip if token type is not configured
 		if token.coinType == "" {
-			result := &models.BalanceResult{
-				Chain:   "aptos",
-				Address: address,
-				Token:   token.name,
-				Balance: "0.00",
-				Error:   fmt.Errorf("token %s not configured", token.name),
-			}
-			mu.Lock()
-			results = append(results, result)
-			mu.Unlock()
 			continue
 		}
 

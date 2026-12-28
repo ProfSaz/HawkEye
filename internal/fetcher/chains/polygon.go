@@ -41,6 +41,11 @@ func (p *PolygonFetcher) FetchBalances(ctx context.Context, address string) ([]*
 	}
 
 	for _, token := range tokens {
+		// Skip if token address is not configured
+		if token.address == "" {
+			continue
+		}
+
 		wg.Add(1)
 		go func(tokenName, tokenAddr string) {
 			defer wg.Done()

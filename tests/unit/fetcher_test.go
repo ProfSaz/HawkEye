@@ -22,14 +22,9 @@ func TestFetchJobStructure(t *testing.T) {
 	job := fetcher.FetchJob{
 		Chain:   "ethereum",
 		Address: "0x123",
-		Token:   "usdc",
 	}
 
 	if job.Chain != "ethereum" {
 		t.Errorf("Expected chain ethereum, got %s", job.Chain)
-	}
-
-	if job.Token != "usdc" {
-		t.Errorf("Expected token usdc, got %s", job.Token)
 	}
 }

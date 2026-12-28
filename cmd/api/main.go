@@ -67,7 +67,7 @@ func main() {
 		Addr:         ":" + cfg.Server.Port,
 		Handler:      router,
 		ReadTimeout:  15 * time.Second,
-		WriteTimeout: 15 * time.Second,
+		WriteTimeout: 130 * time.Second, // a batch may take up to two minutes
 		IdleTimeout:  60 * time.Second,
 	}
 

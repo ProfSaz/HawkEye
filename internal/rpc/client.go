@@ -4,10 +4,12 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"log"
 	"net/http"
+	"net/url"
 	"time"
 )
 
@@ -116,7 +118,7 @@ func (c *Client) doCall(ctx context.Context, method string, params []interface{}
 	// Execute request
 	resp, err := c.httpClient.Do(req)
 	if err != nil {
-		return nil, fmt.Errorf("failed to execute request: %w", err)
+		return nil, fmt.Errorf("failed to execute request: %w", withoutURL(err))
 	}
 	defer func() {
 		if err := resp.Body.Close(); err != nil {
@@ -158,7 +160,7 @@ func (c *Client) Get(ctx context.Context, url string) ([]byte, error) {
 
 	resp, err := c.httpClient.Do(req)
 	if err != nil {
-		return nil, fmt.Errorf("failed to execute request: %w", err)
+		return nil, fmt.Errorf("failed to execute request: %w", withoutURL(err))
 	}
 	defer func() {
 		if err := resp.Body.Close(); err != nil {
@@ -193,7 +195,7 @@ func (c *Client) Post(ctx context.Context, url string, data interface{}) ([]byte
 
 	resp, err := c.httpClient.Do(req)
 	if err != nil {
-		return nil, fmt.Errorf("failed to execute request: %w", err)
+		return nil, fmt.Errorf("failed to execute request: %w", withoutURL(err))
 	}
 	defer func() {
 		if err := resp.Body.Close(); err != nil {
@@ -210,4 +212,14 @@ func (c *Client) Post(ctx context.Context, url string, data interface{}) ([]byte
 	}
 
 	return body, nil
+}
+
+// withoutURL drops the address from a request error, because RPC addresses
+// often contain an API key and errors end up in logs.
+func withoutURL(err error) error {
+	var urlErr *url.Error
+	if errors.As(err, &urlErr) {
+		return urlErr.Err
+	}
+	return err
 }

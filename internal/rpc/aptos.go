@@ -67,10 +67,6 @@ func (a *AptosClient) GetFungibleAssetBalance(ctx context.Context, ownerAddress,
 
 	respBody, err := a.Post(ctx, url, requestBody)
 	if err != nil {
-		if strings.Contains(err.Error(), "FUNCTION_EXECUTION_FAILURE") ||
-			strings.Contains(err.Error(), "not found") {
-			return "0", nil
-		}
 		return "0", fmt.Errorf("failed to get fungible asset balance: %w", err)
 	}
 
@@ -81,7 +77,7 @@ func (a *AptosClient) GetFungibleAssetBalance(ctx context.Context, ownerAddress,
 	}
 
 	if len(result) == 0 {
-		return "0", nil
+		return "0", fmt.Errorf("empty response from view function")
 	}
 
 	return result[0], nil

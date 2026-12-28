@@ -8,7 +8,6 @@ import (
 	"github.com/ProfSaz/HawkEye/internal/config"
 	"github.com/ProfSaz/HawkEye/internal/models"
 	"github.com/ProfSaz/HawkEye/internal/rpc"
-	tokenDecimal "github.com/ProfSaz/HawkEye/pkg/tokens"
 )
 
 // SolanaFetcher fetches balances from Solana
@@ -37,6 +36,7 @@ func (s *SolanaFetcher) FetchBalances(ctx context.Context, address string) ([]*m
 	}{
 		{"usdc", s.config.USDCMint},
 		{"usdt", s.config.USDTMint},
+		{"usds", s.config.USDSMint},
 	}
 
 	for _, token := range tokens {
@@ -51,7 +51,8 @@ func (s *SolanaFetcher) FetchBalances(ctx context.Context, address string) ([]*m
 				Balance: "0.00",
 			}
 
-			decimals := tokenDecimal.GetDecimals(tokenName)
+			// Every stablecoin here has 6 decimals on Solana, USDS included
+			const decimals = 6
 
 			balance, err := s.client.GetTokenBalanceFormatted(ctx, address, mintAddr, decimals)
 			if err != nil {

@@ -2,7 +2,7 @@
 
 > **High-performance multi-chain stablecoin balance checker built with Go and Redis**
 
-[![Go Version](https://img.shields.io/badge/Go-1.21+-00ADD8?style=flat&logo=go)](https://golang.org)
+[![Go Version](https://img.shields.io/badge/Go-1.25+-00ADD8?style=flat&logo=go)](https://golang.org)
 [![Redis](https://img.shields.io/badge/Redis-7.0+-DC382D?style=flat&logo=redis&logoColor=white)](https://redis.io)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
@@ -20,7 +20,7 @@ A fast stateless API service that aggregates stablecoin balances (USDC, USDT, US
 ### Supported Stablecoins
 - **USDC** (USD Coin)
 - **USDT** (Tether)
-- **USDS** (Sky USD)
+- **USDS** (Sky USD) on Ethereum, Base and Solana. Polygon and Aptos always report it as zero.
 
 ---
 
@@ -48,7 +48,7 @@ A fast stateless API service that aggregates stablecoin balances (USDC, USDT, US
 - **RPC API Keys**: 
   - Alchemy for EVM chains (Ethereum, Polygon, Base)
   - QuickNode/Helius for Solana
-  - Geommi for Aptos
+  - Geomi for Aptos
 
 ---
 
@@ -199,19 +199,19 @@ curl http://localhost:8080/api/v1/balance/0x1c7D4B196Cb0C7B01d743Fbc6116a902379C
   "total_usd": 37.31,
   "chains": {
     "ethereum": {
-      "usdc": "0.00",
-      "usdt": "2.31",
-      "usds": "0.00"
+      "usdc": "0.000000",
+      "usdt": "2.310000",
+      "usds": "0.000000000000000000"
     },
     "polygon": {
-      "usdc": "0.00",
-      "usdt": "0.00",
+      "usdc": "0.000000",
+      "usdt": "0.000000",
       "usds": "0.00"
     },
     "base": {
-      "usdc": "35.00",
-      "usdt": "0.00",
-      "usds": "0.00"
+      "usdc": "35.000000",
+      "usdt": "0.000000",
+      "usds": "0.000000000000000000"
     }
   },
   "metadata": {
@@ -250,7 +250,6 @@ Fetch stablecoin balances for multiple addresses with optional filtering.
 {
   "addresses": [
     "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238",
-    "0x742d35Cc6634C0532925a3b844Bc9e7595f0bEb",
     "0x84b1675891d370d5de8f169031f9c3116d7add256ecf50a4bc71e3135ddba6e0"
   ],
   "options": {
@@ -263,22 +262,22 @@ Fetch stablecoin balances for multiple addresses with optional filtering.
 **Response:**
 ```json
 {
-  "total_addresses": 3,
-  "successful": 3,
+  "total_addresses": 2,
+  "successful": 2,
   "failed": 0,
-  "total_value_usd": 118404520.12,
+  "total_value_usd": 118404485.12,
   "results": [
     {
       "address": "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238",
-      "total_usd": 37.31,
+      "total_usd": 2.31,
       "chains": {
         "ethereum": {
-          "usdc": "0.00",
-          "usdt": "2.31"
+          "usdc": "0.000000",
+          "usdt": "2.310000"
         },
         "polygon": {
-          "usdc": "0.00",
-          "usdt": "0.00"
+          "usdc": "0.000000",
+          "usdt": "0.000000"
         }
       }
     },
@@ -287,8 +286,8 @@ Fetch stablecoin balances for multiple addresses with optional filtering.
       "total_usd": 118404482.81,
       "chains": {
         "aptos": {
-          "usdc": "12835426.51",
-          "usdt": "105569056.30"
+          "usdc": "12835426.510000",
+          "usdt": "105569056.300000"
         }
       }
     }
@@ -297,7 +296,7 @@ Fetch stablecoin balances for multiple addresses with optional filtering.
     "total_time_ms": 1,
     "cache_hit_rate": "100.0%",
     "rpc_calls": 0,
-    "redis_hits": 30
+    "redis_hits": 6
   }
 }
 ```
@@ -410,6 +409,28 @@ curl "http://localhost:8080/api/v1/balance/0x1c7D...?token=dai"
 
 ---
 
+### Balances That Could Not Be Fetched
+
+A failed lookup is never shown as a zero, and never cached. The balance is left out and listed under `errors`, and the total does not include it:
+
+```json
+{
+  "address": "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238",
+  "total_usd": 0,
+  "chains": {
+    "ethereum": { "usdc": "0.000000", "usds": "0.000000000000000000" }
+  },
+  "errors": [
+    { "chain": "ethereum", "token": "usdt", "message": "balance could not be fetched" }
+  ]
+}
+```
+
+- **Single lookup:** if nothing could be fetched, the response is a `502`.
+- **Batch:** an address with a missing balance has an `error` and counts under `failed`.
+
+---
+
 ## ⚙️ Configuration
 
 Configuration is managed via environment variables. Copy `.env.example` to `.env` and fill in your values.
@@ -442,10 +463,11 @@ SOLANA_RPC_URL=https://api.mainnet-beta.solana.com
 # Token Contract Addresses
 ETH_USDC_ADDRESS=0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48
 ETH_USDT_ADDRESS=0xdAC17F958D2ee523a2206206994597C13D831ec7
-ETH_USDS_ADDRESS=0xBcca60bB61934080951369a648Fb03DF4F96263C
-POLYGON_USDC_ADDRESS=0x2791Bca1f2de4661ED88A30C99A7a9449Aa84174
+ETH_USDS_ADDRESS=0xdc035d45d973e3ec169d2276ddab16f1e407384f
+POLYGON_USDC_ADDRESS=0x3c499c542cef5e3811e1192ce70d8cc03d5c3359
 POLYGON_USDT_ADDRESS=0xc2132D05D31c914a87C6611C10748AEb04B58e8F
 BASE_USDC_ADDRESS=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913
+BASE_USDS_ADDRESS=0x820c137fa70c8691f0e44dc420a5e53c168921dc
 ```
 
 > **Note**: When running with Docker Compose, set `REDIS_HOST=redis` in your `.env` file. For local development, use `REDIS_HOST=localhost`.
@@ -542,7 +564,7 @@ go tool cover -html=coverage.out
 - **Hit Rate**: 85-95% in typical usage
 - **TTL**: 5 minutes (configurable)
 - **Key Pattern**: `balance:{chain}:{address}:{token}`
-- **80% Threshold**: Cache considered valid if 80%+ keys are present
+- **Partial hits**: Only the chains with a missing balance are fetched again
 
 ---
 
@@ -612,6 +634,7 @@ HawkEye/
 ├── tests/
 │   └── unit/
 │       ├── address_test.go
+│       ├── balance_test.go
 │       ├── cache_test.go
 │       ├── fetcher_test.go
 │       └── rpc_test.go
@@ -646,10 +669,17 @@ pool := NewWorkerPool(maxWorkers, queueSize)
 pool.Start(fetchJobHandler)
 
 // Submit jobs concurrently
-pool.Submit(FetchJob{Chain: "ethereum", Address: addr, Token: "usdc"})
+go func() {
+    for _, job := range jobs { // one job per address and chain
+        pool.Submit(job)
+    }
+    pool.Close()
+}()
 
-// Collect results
-result := <-pool.Results()
+// Read results while jobs are still going in
+for result := range pool.Results() {
+    // ...
+}
 ```
 
 ### 3. Intelligent Caching
@@ -657,22 +687,15 @@ result := <-pool.Results()
 // Cache key pattern
 key := fmt.Sprintf("balance:%s:%s:%s", chain, address, token)
 
-// Batch cache retrieval
-cachedData := cache.MGet(ctx, cacheKeys)
-
-// 80% threshold for cache hit
-if len(cachedData) >= int(0.8 * float64(len(cacheKeys))) {
-    return cachedBalance, true
-}
+// Read everything from the cache in one call, then fetch only what is missing
+cached, err := cache.MGet(ctx, keys)
 ```
 
 ### 4. Filtered Fetching
 ```go
-// Only fetch requested tokens and chains
-if shouldIncludeToken(token, requestedTokens) && 
-   shouldIncludeChain(chain, requestedChains) &&
-   utils.IsChainCompatible(addressType, chain) {
-    // Fetch balance
+// Only the requested chains that can hold this kind of address
+for _, chain := range s.chainsFor(address, options) {
+    // Fetch balances
 }
 ```
 

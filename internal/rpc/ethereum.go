@@ -55,8 +55,8 @@ func (e *EVMClient) GetERC20Balance(ctx context.Context, tokenAddress, walletAdd
 	}
 
 	hexResult = strings.TrimPrefix(hexResult, "0x")
-	if hexResult == "" || hexResult == "0" {
-		return "0", nil
+	if hexResult == "" {
+		return "0", fmt.Errorf("no token contract at %s on %s", tokenAddress, e.chainName)
 	}
 
 	balance := new(big.Int)
