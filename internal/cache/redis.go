@@ -81,8 +81,8 @@ func (r *RedisClient) MGet(ctx context.Context, keys []string) (map[string]strin
 
 	result := make(map[string]string)
 	for i, val := range values {
-		if val != nil {
-			result[keys[i]] = val.(string)
+		if s, ok := val.(string); ok {
+			result[keys[i]] = s
 		}
 	}
 

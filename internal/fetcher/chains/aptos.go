@@ -5,9 +5,9 @@ import (
 	"fmt"
 	"sync"
 
-	"github.com/profsaz/hawk-eye-aggregator/internal/config"
-	"github.com/profsaz/hawk-eye-aggregator/internal/models"
-	"github.com/profsaz/hawk-eye-aggregator/internal/rpc"
+	"github.com/ProfSaz/HawkEye/internal/config"
+	"github.com/ProfSaz/HawkEye/internal/models"
+	"github.com/ProfSaz/HawkEye/internal/rpc"
 )
 
 // AptosFetcher fetches balances from Aptos

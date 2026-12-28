@@ -89,8 +89,10 @@ func (s *SolanaClient) GetTokenBalanceFormatted(ctx context.Context, ownerAddres
 		return "0.00", err
 	}
 
-	balanceBig := new(big.Int)
-	balanceBig.SetString(balance, 10)
+	balanceBig, ok := new(big.Int).SetString(balance, 10)
+	if !ok {
+		return "0", fmt.Errorf("invalid balance value %q", balance)
+	}
 
 	divisor := new(big.Int).Exp(big.NewInt(10), big.NewInt(int64(decimals)), nil)
 
@@ -99,7 +101,7 @@ func (s *SolanaClient) GetTokenBalanceFormatted(ctx context.Context, ownerAddres
 
 	result := new(big.Float).Quo(balanceFloat, divisorFloat)
 
-	return result.Text('f', 2), nil
+	return result.Text('f', decimals), nil
 }
 
 // GetBalance gets native SOL balance

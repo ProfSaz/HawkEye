@@ -7,9 +7,9 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/profsaz/hawk-eye-aggregator/internal/config"
-	"github.com/profsaz/hawk-eye-aggregator/internal/fetcher"
-	"github.com/profsaz/hawk-eye-aggregator/internal/models"
+	"github.com/ProfSaz/HawkEye/internal/config"
+	"github.com/ProfSaz/HawkEye/internal/fetcher"
+	"github.com/ProfSaz/HawkEye/internal/models"
 )
 
 // BatchHandler handles batch balance requests

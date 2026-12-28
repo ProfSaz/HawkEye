@@ -706,7 +706,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## 📧 Contact
 
-GitHub: [@profsaz](https://github.com/profsaz)
+GitHub: [@ProfSaz](https://github.com/ProfSaz)
 Project: [HawkEye](https://github.com/ProfSaz/HawkEye)
 Twitter: [ProfSaz](https://x.com/prof_saz)
 

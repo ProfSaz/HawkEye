@@ -7,10 +7,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/profsaz/hawk-eye-aggregator/internal/config"
-	"github.com/profsaz/hawk-eye-aggregator/internal/fetcher"
-	"github.com/profsaz/hawk-eye-aggregator/internal/models"
-	"github.com/profsaz/hawk-eye-aggregator/pkg/utils"
+	"github.com/ProfSaz/HawkEye/internal/config"
+	"github.com/ProfSaz/HawkEye/internal/fetcher"
+	"github.com/ProfSaz/HawkEye/internal/models"
+	"github.com/ProfSaz/HawkEye/pkg/utils"
 )
 
 // BalanceHandler handles single address balance requests

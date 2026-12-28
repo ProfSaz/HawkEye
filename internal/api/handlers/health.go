@@ -6,8 +6,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/profsaz/hawk-eye-aggregator/internal/cache"
-	"github.com/profsaz/hawk-eye-aggregator/internal/models"
+	"github.com/ProfSaz/HawkEye/internal/cache"
+	"github.com/ProfSaz/HawkEye/internal/models"
 )
 
 // HealthHandler handles health check requests

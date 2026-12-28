@@ -3,7 +3,7 @@ package unit
 import (
 	"testing"
 
-	"github.com/profsaz/hawk-eye-aggregator/internal/fetcher"
+	"github.com/ProfSaz/HawkEye/internal/fetcher"
 )
 
 func TestWorkerPoolCreation(t *testing.T) {

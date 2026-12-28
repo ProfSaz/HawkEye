@@ -3,11 +3,11 @@ package api
 import (
 	"net/http"
 
-	"github.com/profsaz/hawk-eye-aggregator/internal/api/handlers"
-	"github.com/profsaz/hawk-eye-aggregator/internal/api/middleware"
-	"github.com/profsaz/hawk-eye-aggregator/internal/cache"
-	"github.com/profsaz/hawk-eye-aggregator/internal/config"
-	"github.com/profsaz/hawk-eye-aggregator/internal/fetcher"
+	"github.com/ProfSaz/HawkEye/internal/api/handlers"
+	"github.com/ProfSaz/HawkEye/internal/api/middleware"
+	"github.com/ProfSaz/HawkEye/internal/cache"
+	"github.com/ProfSaz/HawkEye/internal/config"
+	"github.com/ProfSaz/HawkEye/internal/fetcher"
 )
 
 // SetupRouter sets up the HTTP router with all routes and middleware

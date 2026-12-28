@@ -3,7 +3,7 @@ package fetcher
 import (
 	"context"
 
-	"github.com/profsaz/hawk-eye-aggregator/internal/models"
+	"github.com/ProfSaz/HawkEye/internal/models"
 )
 
 // ChainFetcher defines the interface for chain-specific balance fetchers

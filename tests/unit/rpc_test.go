@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/profsaz/hawk-eye-aggregator/internal/rpc"
+	"github.com/ProfSaz/HawkEye/internal/rpc"
 )
 
 func TestNewClient(t *testing.T) {

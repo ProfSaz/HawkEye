@@ -7,12 +7,12 @@ import (
 	"sync"
 	"time"
 
-	"github.com/profsaz/hawk-eye-aggregator/internal/cache"
-	"github.com/profsaz/hawk-eye-aggregator/internal/config"
-	"github.com/profsaz/hawk-eye-aggregator/internal/fetcher/chains"
-	"github.com/profsaz/hawk-eye-aggregator/internal/models"
-	"github.com/profsaz/hawk-eye-aggregator/internal/rpc"
-	"github.com/profsaz/hawk-eye-aggregator/pkg/utils"
+	"github.com/ProfSaz/HawkEye/internal/cache"
+	"github.com/ProfSaz/HawkEye/internal/config"
+	"github.com/ProfSaz/HawkEye/internal/fetcher/chains"
+	"github.com/ProfSaz/HawkEye/internal/models"
+	"github.com/ProfSaz/HawkEye/internal/rpc"
+	"github.com/ProfSaz/HawkEye/pkg/utils"
 )
 
 // Service handles balance fetching operations
@@ -204,7 +204,6 @@ func (s *Service) FetchBatchAddresses(ctx context.Context, addresses []string, o
 	pool.Start(s.fetchJobHandler)
 
 	// Submit jobs for cache misses
-	jobCount := 0
 	for _, addr := range addresses {
 		addressType := addressTypes[addr]
 		if addressType == utils.AddressTypeUnknown {
@@ -233,20 +232,21 @@ func (s *Service) FetchBatchAddresses(ctx context.Context, addresses []string, o
 						Address: addr,
 						Token:   token,
 					})
-					jobCount++
 				}
 			}
 		}
 	}
 
 	results := make(map[string]map[string]map[string]string)
-	resultsMu := sync.Mutex{}
 
+	// Drain results in a single consumer goroutine. pool.Close() closes the
+	// results channel once all workers finish, so ranging terminates cleanly.
+	// We join the consumer (consumerDone) before reading `results` to avoid a
+	// data race with aggregateBatchResults below.
+	consumerDone := make(chan struct{})
 	go func() {
-		for i := 0; i < jobCount; i++ {
-			result := <-pool.Results()
-
-			resultsMu.Lock()
+		defer close(consumerDone)
+		for result := range pool.Results() {
 			if _, ok := results[result.Job.Address]; !ok {
 				results[result.Job.Address] = make(map[string]map[string]string)
 			}
@@ -259,15 +259,14 @@ func (s *Service) FetchBatchAddresses(ctx context.Context, addresses []string, o
 
 				cacheKey := cache.GenerateBalanceKey(result.Job.Chain, result.Job.Address, result.Job.Token)
 				if err := s.cache.Set(context.Background(), cacheKey, result.Balance); err != nil {
-
 					fmt.Println("cache set failed:", err)
 				}
 			}
-			resultsMu.Unlock()
 		}
 	}()
 
-	pool.Close()
+	pool.Close()   // closes jobQueue, waits for workers, then closes results
+	<-consumerDone // ensure the consumer has finished writing `results`
 
 	batchResults := s.aggregateBatchResults(addresses, cachedData, results, options)
 

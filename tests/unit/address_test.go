@@ -3,7 +3,7 @@ package unit
 import (
 	"testing"
 
-	"github.com/profsaz/hawk-eye-aggregator/pkg/utils"
+	"github.com/ProfSaz/HawkEye/pkg/utils"
 )
 
 func TestIsValidEVMAddress(t *testing.T) {
@@ -97,9 +97,9 @@ func TestValidateAddressForChain(t *testing.T) {
 	}{
 		{
 			name:         "valid ethereum address",
-			address:      "0x742d35Cc6634C0532925a3b844Bc9e7595f0bEb",
+			address:      "0x742d35Cc6634C0532925a3b844Bc9e7595f0bEb1",
 			chain:        "ethereum",
-			expectedAddr: "0x742d35cc6634c0532925a3b844bc9e7595f0beb",
+			expectedAddr: "0x742d35cc6634c0532925a3b844bc9e7595f0beb1",
 			expectedOk:   true,
 		},
 		{
