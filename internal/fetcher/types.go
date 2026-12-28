@@ -3,7 +3,7 @@ package fetcher
 import (
 	"context"
 
-	"github.com/profsaz/hawk-eye-aggregator/internal/models"
+	"github.com/ProfSaz/HawkEye/internal/models"
 )
 
 // ChainFetcher defines the interface for chain-specific balance fetchers
@@ -12,18 +12,17 @@ type ChainFetcher interface {
 	GetChainName() string
 }
 
-// FetchJob represents a job to fetch balances
+// FetchJob is one address on one chain. All its tokens are fetched together.
 type FetchJob struct {
 	Chain   string
 	Address string
-	Token   string
 }
 
 // FetchResult represents the result of a fetch job
 type FetchResult struct {
-	Job     FetchJob
-	Balance string
-	Error   error
+	Job      FetchJob
+	Balances []*models.BalanceResult
+	Error    error
 }
 
 // Token decimals for formatting

@@ -3,14 +3,15 @@ package handlers
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"strings"
 	"time"
 
-	"github.com/profsaz/hawk-eye-aggregator/internal/config"
-	"github.com/profsaz/hawk-eye-aggregator/internal/fetcher"
-	"github.com/profsaz/hawk-eye-aggregator/internal/models"
-	"github.com/profsaz/hawk-eye-aggregator/pkg/utils"
+	"github.com/ProfSaz/HawkEye/internal/config"
+	"github.com/ProfSaz/HawkEye/internal/fetcher"
+	"github.com/ProfSaz/HawkEye/internal/models"
+	"github.com/ProfSaz/HawkEye/pkg/utils"
 )
 
 // BalanceHandler handles single address balance requests
@@ -100,6 +101,10 @@ func (h *BalanceHandler) Handle(w http.ResponseWriter, r *http.Request) {
 		balance, metadata, err = h.fetcher.FetchSingleAddress(ctx, address)
 	}
 
+	if errors.Is(err, fetcher.ErrAllFailed) {
+		h.sendError(w, err.Error(), http.StatusBadGateway)
+		return
+	}
 	if err != nil {
 		h.sendError(w, "Failed to fetch balance: "+err.Error(), http.StatusInternalServerError)
 		return
@@ -111,6 +116,7 @@ func (h *BalanceHandler) Handle(w http.ResponseWriter, r *http.Request) {
 		Timestamp: balance.Timestamp,
 		TotalUSD:  balance.TotalUSD,
 		Chains:    balance.Chains,
+		Errors:    balance.Errors,
 		Metadata:  metadata,
 	}
 

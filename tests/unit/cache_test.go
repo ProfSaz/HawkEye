@@ -3,7 +3,7 @@ package unit
 import (
 	"testing"
 
-	"github.com/profsaz/hawk-eye-aggregator/internal/cache"
+	"github.com/ProfSaz/HawkEye/internal/cache"
 )
 
 func TestGenerateBalanceKey(t *testing.T) {

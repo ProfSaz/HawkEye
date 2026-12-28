@@ -1,4 +1,4 @@
-module github.com/profsaz/hawk-eye-aggregator
+module github.com/ProfSaz/HawkEye
 
 go 1.25.3
 

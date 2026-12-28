@@ -2,7 +2,7 @@ package rpc
 
 import (
 	"fmt"
-	"github.com/profsaz/hawk-eye-aggregator/internal/config"
+	"github.com/ProfSaz/HawkEye/internal/config"
 )
 
 // Manager manages all RPC clients

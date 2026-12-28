@@ -1,5 +1,10 @@
 package models
 
+import (
+	"slices"
+	"strings"
+)
+
 // BatchBalanceRequest represents a batch balance lookup request
 type BatchBalanceRequest struct {
 	Addresses []string        `json:"addresses" binding:"required,min=1"`
@@ -27,6 +32,24 @@ func (r *BatchBalanceRequest) Validate(maxAddresses int) error {
 		if addr == "" {
 			return ErrInvalidAddress
 		}
+	}
+
+	if r.Options == nil {
+		return nil
+	}
+	for i, chain := range r.Options.Chains {
+		chain = strings.ToLower(strings.TrimSpace(chain))
+		if !slices.Contains([]string{"ethereum", "polygon", "base", "aptos", "solana"}, chain) {
+			return &InvalidChainError{Chain: chain}
+		}
+		r.Options.Chains[i] = chain
+	}
+	for i, token := range r.Options.Tokens {
+		token = strings.ToLower(strings.TrimSpace(token))
+		if !slices.Contains([]string{"usdc", "usdt", "usds"}, token) {
+			return &InvalidTokenError{Token: token}
+		}
+		r.Options.Tokens[i] = token
 	}
 
 	return nil

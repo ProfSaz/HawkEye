@@ -5,10 +5,10 @@ import (
 	"fmt"
 	"sync"
 
-	"github.com/profsaz/hawk-eye-aggregator/internal/config"
-	"github.com/profsaz/hawk-eye-aggregator/internal/models"
-	"github.com/profsaz/hawk-eye-aggregator/internal/rpc"
-	tokenDecimal "github.com/profsaz/hawk-eye-aggregator/pkg/tokens"
+	"github.com/ProfSaz/HawkEye/internal/config"
+	"github.com/ProfSaz/HawkEye/internal/models"
+	"github.com/ProfSaz/HawkEye/internal/rpc"
+	tokenDecimal "github.com/ProfSaz/HawkEye/pkg/tokens"
 )
 
 // PolygonFetcher fetches balances from Polygon
@@ -41,6 +41,11 @@ func (p *PolygonFetcher) FetchBalances(ctx context.Context, address string) ([]*
 	}
 
 	for _, token := range tokens {
+		// Skip if token address is not configured
+		if token.address == "" {
+			continue
+		}
+
 		wg.Add(1)
 		go func(tokenName, tokenAddr string) {
 			defer wg.Done()

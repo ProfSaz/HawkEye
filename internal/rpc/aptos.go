@@ -4,7 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"github.com/profsaz/hawk-eye-aggregator/pkg/utils"
+	"github.com/ProfSaz/HawkEye/pkg/utils"
 	"math/big"
 	"strings"
 	"time"
@@ -67,10 +67,6 @@ func (a *AptosClient) GetFungibleAssetBalance(ctx context.Context, ownerAddress,
 
 	respBody, err := a.Post(ctx, url, requestBody)
 	if err != nil {
-		if strings.Contains(err.Error(), "FUNCTION_EXECUTION_FAILURE") ||
-			strings.Contains(err.Error(), "not found") {
-			return "0", nil
-		}
 		return "0", fmt.Errorf("failed to get fungible asset balance: %w", err)
 	}
 
@@ -81,7 +77,7 @@ func (a *AptosClient) GetFungibleAssetBalance(ctx context.Context, ownerAddress,
 	}
 
 	if len(result) == 0 {
-		return "0", nil
+		return "0", fmt.Errorf("empty response from view function")
 	}
 
 	return result[0], nil
@@ -94,13 +90,15 @@ func (a *AptosClient) GetFungibleAssetBalanceFormatted(ctx context.Context, addr
 		return "0.00", err
 	}
 
-	balanceBig := new(big.Int)
-	balanceBig.SetString(balance, 10)
+	balanceBig, ok := new(big.Int).SetString(balance, 10)
+	if !ok {
+		return "0", fmt.Errorf("invalid balance value %q", balance)
+	}
 
 	divisor := new(big.Int).Exp(big.NewInt(10), big.NewInt(int64(decimals)), nil)
 	balanceFloat := new(big.Float).SetInt(balanceBig)
 	divisorFloat := new(big.Float).SetInt(divisor)
 
 	result := new(big.Float).Quo(balanceFloat, divisorFloat)
-	return result.Text('f', 2), nil
+	return result.Text('f', decimals), nil
 }

@@ -9,11 +9,11 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/profsaz/hawk-eye-aggregator/internal/api"
-	"github.com/profsaz/hawk-eye-aggregator/internal/cache"
-	"github.com/profsaz/hawk-eye-aggregator/internal/config"
-	"github.com/profsaz/hawk-eye-aggregator/internal/fetcher"
-	"github.com/profsaz/hawk-eye-aggregator/internal/rpc"
+	"github.com/ProfSaz/HawkEye/internal/api"
+	"github.com/ProfSaz/HawkEye/internal/cache"
+	"github.com/ProfSaz/HawkEye/internal/config"
+	"github.com/ProfSaz/HawkEye/internal/fetcher"
+	"github.com/ProfSaz/HawkEye/internal/rpc"
 )
 
 func main() {
@@ -67,7 +67,7 @@ func main() {
 		Addr:         ":" + cfg.Server.Port,
 		Handler:      router,
 		ReadTimeout:  15 * time.Second,
-		WriteTimeout: 15 * time.Second,
+		WriteTimeout: 130 * time.Second, // a batch may take up to two minutes
 		IdleTimeout:  60 * time.Second,
 	}
 

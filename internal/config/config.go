@@ -99,6 +99,7 @@ type SolanaConfig struct {
 	RPCURL   string
 	USDCMint string
 	USDTMint string
+	USDSMint string
 }
 
 // Load reads configuration from environment variables
@@ -135,29 +136,30 @@ func Load() (*Config, error) {
 				RPCURL:      getEnv("ETHEREUM_RPC_URL", ""),
 				USDCAddress: getEnv("ETH_USDC_ADDRESS", "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"),
 				USDTAddress: getEnv("ETH_USDT_ADDRESS", "0xdAC17F958D2ee523a2206206994597C13D831ec7"),
-				USDSAddress: getEnv("ETH_USDS_ADDRESS", "0xBcca60bB61934080951369a648Fb03DF4F96263C"),
+				USDSAddress: getEnv("ETH_USDS_ADDRESS", "0xdc035d45d973e3ec169d2276ddab16f1e407384f"),
 			},
 			Polygon: PolygonConfig{
 				RPCURL:      getEnv("POLYGON_RPC_URL", ""),
-				USDCAddress: getEnv("POLYGON_USDC_ADDRESS", "0x2791Bca1f2de4661ED88A30C99A7a9449Aa84174"),
+				USDCAddress: getEnv("POLYGON_USDC_ADDRESS", "0x3c499c542cef5e3811e1192ce70d8cc03d5c3359"),
 				USDTAddress: getEnv("POLYGON_USDT_ADDRESS", "0xc2132D05D31c914a87C6611C10748AEb04B58e8F"),
-				USDSAddress: getEnv("POLYGON_USDS_ADDRESS", "0x625E7708f30cA75bfd92586e17077590C60eb4cD"),
+				USDSAddress: getEnv("POLYGON_USDS_ADDRESS", ""),
 			},
 			Base: BaseConfig{
 				RPCURL:      getEnv("BASE_RPC_URL", ""),
 				USDCAddress: getEnv("BASE_USDC_ADDRESS", "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"),
 				USDTAddress: getEnv("BASE_USDT_ADDRESS", "0xfde4C96c8593536E31F229EA8f37b2ADa2699bb2"),
-				USDSAddress: getEnv("BASE_USDS_ADDRESS", "0x0000000000000000000000000000000000000000"),
+				USDSAddress: getEnv("BASE_USDS_ADDRESS", "0x820c137fa70c8691f0e44dc420a5e53c168921dc"),
 			},
 			Aptos: AptosConfig{
 				RPCURL:   getEnv("APTOS_RPC_URL", "https://fullnode.mainnet.aptoslabs.com/v1"),
-				USDCType: getEnv("APTOS_USDC_TYPE", ""),
-				USDTType: getEnv("APTOS_USDT_TYPE", ""),
+				USDCType: getEnv("APTOS_USDC_TYPE", "0xbae207659db88bea0cbead6da0ed00aac12edcdda169e591cd41c94180b46f3b"),
+				USDTType: getEnv("APTOS_USDT_TYPE", "0x357b0b74bc833e95a115ad22604854d6b0fca151cecd94111770e5d6ffc9dc2b"),
 			},
 			Solana: SolanaConfig{
 				RPCURL:   getEnv("SOLANA_RPC_URL", "https://api.mainnet-beta.solana.com"),
 				USDCMint: getEnv("SOLANA_USDC_MINT", "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"),
 				USDTMint: getEnv("SOLANA_USDT_MINT", "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB"),
+				USDSMint: getEnv("SOLANA_USDS_MINT", "USDSwr9ApdHk5bvJKMjzff41FfuX8bSxdKcR81vTwcA"),
 			},
 		},
 	}

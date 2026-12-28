@@ -5,10 +5,10 @@ import (
 	"fmt"
 	"sync"
 
-	"github.com/profsaz/hawk-eye-aggregator/internal/config"
-	"github.com/profsaz/hawk-eye-aggregator/internal/models"
-	"github.com/profsaz/hawk-eye-aggregator/internal/rpc"
-	tokenDecimal "github.com/profsaz/hawk-eye-aggregator/pkg/tokens"
+	"github.com/ProfSaz/HawkEye/internal/config"
+	"github.com/ProfSaz/HawkEye/internal/models"
+	"github.com/ProfSaz/HawkEye/internal/rpc"
+	tokenDecimal "github.com/ProfSaz/HawkEye/pkg/tokens"
 )
 
 // EthereumFetcher fetches balances from Ethereum

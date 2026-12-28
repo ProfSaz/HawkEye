@@ -5,9 +5,9 @@ import (
 	"fmt"
 	"sync"
 
-	"github.com/profsaz/hawk-eye-aggregator/internal/config"
-	"github.com/profsaz/hawk-eye-aggregator/internal/models"
-	"github.com/profsaz/hawk-eye-aggregator/internal/rpc"
+	"github.com/ProfSaz/HawkEye/internal/config"
+	"github.com/ProfSaz/HawkEye/internal/models"
+	"github.com/ProfSaz/HawkEye/internal/rpc"
 )
 
 // AptosFetcher fetches balances from Aptos
@@ -39,17 +39,8 @@ func (a *AptosFetcher) FetchBalances(ctx context.Context, address string) ([]*mo
 	}
 
 	for _, token := range tokens {
+		// Skip if token type is not configured
 		if token.coinType == "" {
-			result := &models.BalanceResult{
-				Chain:   "aptos",
-				Address: address,
-				Token:   token.name,
-				Balance: "0.00",
-				Error:   fmt.Errorf("token %s not configured", token.name),
-			}
-			mu.Lock()
-			results = append(results, result)
-			mu.Unlock()
 			continue
 		}
 

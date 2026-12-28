@@ -3,7 +3,10 @@ package middleware
 import (
 	"log"
 	"net/http"
+	"strings"
 	"time"
+
+	"github.com/ProfSaz/HawkEye/internal/api/handlers"
 )
 
 // responseWriter wraps http.ResponseWriter to capture status code
@@ -37,6 +40,15 @@ func Logging(next http.Handler) http.Handler {
 
 		// Call the next handler
 		next.ServeHTTP(wrapped, r)
+
+		if strings.HasPrefix(r.URL.Path, "/api/") {
+			handlers.IncrementRequests()
+			if wrapped.statusCode < http.StatusBadRequest {
+				handlers.IncrementSuccess()
+			} else {
+				handlers.IncrementError()
+			}
+		}
 
 		// Log the request
 		duration := time.Since(start)
